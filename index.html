@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>동측물류리프터 · PLC 변환 가이드</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="shell bar"><a href="#top">▣ 동측물류리프터</a><nav aria-label="바로가기"><a href="#guide">절차</a><a href="#rules">규칙</a><a href="#convert">주소</a><a href="#ladder">래더</a><a href="#review">검토</a></nav></div></header>
+<main id="top" class="shell">
+<section class="hero">
+  <div><p class="eyebrow">FUJI ELECTRIC / MICREX</p><h1>MF PLC <span>→</span> SX PLC<br>변환 가이드</h1><p>동측물류리프터의 주소표를 등록하고, MF 래더를 SX 검토용 텍스트로 정리하세요.</p><a class="button" href="#rules">주소표 등록하기 ↓</a></div>
+  <canvas id="lifter" width="104" height="70" role="img" aria-label="상자를 들어 올리는 민트색 픽셀 리프터"></canvas>
+</section>
+<section id="guide" class="panel"><h2>변환 절차</h2><ol class="steps">
+<li><strong>원본 백업</strong><p>MF 프로젝트, 시스템 설정, 유지 데이터, HMI 프로젝트와 배선도를 보관합니다.</p></li>
+<li><strong>주소 할당</strong><p>대상 SX CPU, 슬롯, 단자와 원격 I/O를 대조하고 Standard V3에서 주소를 할당합니다.</p></li>
+<li><strong>오프라인 변환</strong><p>프로젝트 복사본을 변환하고 미할당 주소, 분할 회로, 타이머 단위와 특수 명령을 확인합니다.</p></li>
+<li><strong>동작 검증</strong><p>승인된 시험 환경에서 I/O, 층별 정지, 비상정지, 인터록, HMI와 재기동 동작을 대조합니다.</p></li>
+</ol><p class="muted">MICREX-SX SPH와 SX-Programmer Standard V3 기준. 대상 모델에 맞는 매뉴얼을 확인하세요.</p><a href="https://www.fujielectric.com/products/drives_inverters/plc/product_series/sph_product_information_renewal_tool_manual.html">후지전기 변환 매뉴얼 FEH038 · FEH588</a> <a href="https://www.fujielectric.com/products/drives_inverters/plc/product_series/sph_product_information_prgrm-standard_guide.html">교체 가이드 GE0274</a></section>
+<section id="rules" class="panel"><div class="heading"><h2>신규 규칙 등록</h2><span id="counts" class="pill"></span></div>
+<p>기존 주소표는 B열 MF, C열 SX, D열 신호 설명으로 읽습니다. 신규 표는 MF, SX, 설명 열을 사용하세요.</p>
+<label for="ruleFile">엑셀, CSV 또는 텍스트</label><input type="file" id="ruleFile" accept=".xlsx,.csv,.tsv,.txt">
+<label for="ruleText">규칙 붙여넣기</label><textarea id="ruleText" rows="3" placeholder="MF,SX,설명&#10;B0001,X1.01,자동START"></textarea>
+<div class="actions"><button id="preview">미리보기</button><button id="apply" class="secondary" disabled>규칙 적용</button><button id="exportRules" class="secondary">주소표 CSV</button></div>
+<p id="ruleStatus" role="status"></p><div id="rulePreview"></div>
+</section>
+<section id="convert" class="panel"><h2>주소 변환기</h2><label for="addresses">MF 주소 · 공백, 쉼표, 줄바꿈으로 구분</label><textarea id="addresses" rows="3" placeholder="B0001, T0021"></textarea><button id="convertButton">주소 변환</button></section>
+<section id="ladder" class="panel"><h2>MF 래더 사진 → SX 텍스트 초안</h2><p>사진의 문자와 주소를 판독한 뒤 원본과 대조해 접점, 코일과 분기를 입력하세요.</p>
+<label for="photo">MF 래더 이미지</label><input id="photo" type="file" accept="image/*">
+<div class="columns"><div><img id="photoPreview" alt="업로드한 MF 래더" hidden><button id="ocr" class="secondary" disabled>사진 문자 판독</button><p id="photoStatus" role="status"></p><pre id="ocrText" hidden></pre></div><div>
+<label for="ladderText">MF 래더 판독 편집 · 한 줄에 회로 하나</label><textarea id="ladderText" rows="7" placeholder="(NO[B0001] AND NC[B0000]) OR NO[T0021] -> COIL[A0040]"></textarea>
+<p class="muted">a접점 NO[주소], b접점 NC[주소], 코일 COIL[주소]. 직렬 AND, 병렬 OR. 특수 명령과 불명확한 분기는 검토란에 기록하세요.</p><label for="ladderNotes">판독 및 명령 검토 메모</label><textarea id="ladderNotes" rows="2"></textarea><button id="ladderButton">SX 초안 만들기</button></div></div></section>
+<section id="review" class="panel"><h2>변환 검토 및 저장</h2><p id="resultStatus" role="status">주소 또는 래더를 변환하면 결과가 표시됩니다.</p><pre id="draft" hidden></pre><div id="resultTable"></div><div class="actions"><button id="copy" class="secondary" disabled>텍스트 복사</button><button id="export" class="secondary" disabled>결과 CSV</button></div><p id="saveStatus" role="status"></p></section>
+</main><footer class="shell">동측물류리프터 · 오프라인 프로젝트 검토</footer>
+</body></html>
